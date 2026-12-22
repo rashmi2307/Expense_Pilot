@@ -23,7 +23,7 @@ const expenseSchema = new mongoose.Schema(
       type: Number,
       required: true,
       validate: {
-        validator: (amount) => amount > 0,
+        validator: (amount) => Number.isFinite(amount) && amount > 0,
         message: 'Amount must be greater than zero',
       },
     },

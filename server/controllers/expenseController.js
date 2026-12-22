@@ -3,21 +3,20 @@ const Expense = require('../models/Expense')
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-const sendErrorResponse = (res, error) => {
-  if (error.name === 'ValidationError' || error.name === 'CastError') {
-    return res.status(400).json({ message: 'Invalid expense data' })
-  }
-
-  console.error('Expense controller error:', error)
-  return res.status(500).json({ message: 'Internal server error' })
-}
-
 const isRequestObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
-const createExpense = async (req, res) => {
+const requiredExpenseFields = ['title', 'amount', 'category', 'date']
+
+const createExpenseError = (code) => {
+  const error = new Error(code)
+  error.code = code
+  return error
+}
+
+const createExpense = async (req, res, next) => {
   if (!isRequestObject(req.body)) {
-    return res.status(400).json({ message: 'Expense details must be an object' })
+    return next(createExpenseError('INVALID_EXPENSE_BODY'))
   }
 
   try {
@@ -25,11 +24,11 @@ const createExpense = async (req, res) => {
     await expense.save()
     return res.status(201).json(expense)
   } catch (error) {
-    return sendErrorResponse(res, error)
+    return next(error)
   }
 }
 
-const getExpenses = async (req, res) => {
+const getExpenses = async (req, res, next) => {
   try {
     const filter = {}
     const search =
@@ -48,54 +47,61 @@ const getExpenses = async (req, res) => {
     const expenses = await Expense.find(filter).sort({ date: -1 })
     return res.status(200).json(expenses)
   } catch (error) {
-    return sendErrorResponse(res, error)
+    return next(error)
   }
 }
 
-const updateExpense = async (req, res) => {
+const updateExpense = async (req, res, next) => {
   const { id } = req.params
 
   if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ message: 'Invalid expense ID' })
+    return next(createExpenseError('INVALID_EXPENSE_ID'))
   }
 
   if (!isRequestObject(req.body)) {
-    return res.status(400).json({ message: 'Expense details must be an object' })
+    return next(createExpenseError('INVALID_EXPENSE_BODY'))
+  }
+
+  const hasAllRequiredFields = requiredExpenseFields.every((field) =>
+    Object.prototype.hasOwnProperty.call(req.body, field),
+  )
+
+  if (!hasAllRequiredFields) {
+    return next(createExpenseError('INCOMPLETE_EXPENSE'))
   }
 
   try {
-    const expense = await Expense.findByIdAndUpdate(id, req.body, {
-      new: true,
-      runValidators: true,
-    })
+    const expense = await Expense.findById(id)
 
     if (!expense) {
-      return res.status(404).json({ message: 'Expense not found' })
+      return next(createExpenseError('EXPENSE_NOT_FOUND'))
     }
 
+    expense.set(req.body)
+    await expense.save()
     return res.status(200).json(expense)
   } catch (error) {
-    return sendErrorResponse(res, error)
+    return next(error)
   }
 }
 
-const deleteExpense = async (req, res) => {
+const deleteExpense = async (req, res, next) => {
   const { id } = req.params
 
   if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ message: 'Invalid expense ID' })
+    return next(createExpenseError('INVALID_EXPENSE_ID'))
   }
 
   try {
     const expense = await Expense.findByIdAndDelete(id)
 
     if (!expense) {
-      return res.status(404).json({ message: 'Expense not found' })
+      return next(createExpenseError('EXPENSE_NOT_FOUND'))
     }
 
     return res.status(200).json({ message: 'Expense deleted successfully' })
   } catch (error) {
-    return sendErrorResponse(res, error)
+    return next(error)
   }
 }
 

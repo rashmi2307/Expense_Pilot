@@ -4,6 +4,25 @@ const notFoundHandler = (req, res, next) => {
   next(error)
 }
 
+const knownErrorResponses = {
+  INVALID_EXPENSE_ID: {
+    statusCode: 400,
+    message: 'Invalid expense ID',
+  },
+  INVALID_EXPENSE_BODY: {
+    statusCode: 400,
+    message: 'Expense details must be an object',
+  },
+  INCOMPLETE_EXPENSE: {
+    statusCode: 400,
+    message: 'All required expense fields must be provided',
+  },
+  EXPENSE_NOT_FOUND: {
+    statusCode: 404,
+    message: 'Expense not found',
+  },
+}
+
 const errorHandler = (error, req, res, next) => {
   if (res.headersSent) {
     return next(error)
@@ -11,8 +30,18 @@ const errorHandler = (error, req, res, next) => {
 
   let statusCode = 500
   let message = 'Internal server error'
+  const hasKnownErrorCode = Object.prototype.hasOwnProperty.call(
+    knownErrorResponses,
+    error.code,
+  )
+  const knownErrorResponse = hasKnownErrorCode
+    ? knownErrorResponses[error.code]
+    : null
 
-  if (error.name === 'ValidationError') {
+  if (knownErrorResponse) {
+    statusCode = knownErrorResponse.statusCode
+    message = knownErrorResponse.message
+  } else if (error.name === 'ValidationError') {
     statusCode = 400
     message = 'Invalid expense data'
   } else if (error.name === 'CastError') {
