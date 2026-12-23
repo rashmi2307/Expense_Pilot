@@ -18,7 +18,7 @@ Keeping track of day-to-day spending manually can make it difficult to understan
 
 Built with the MERN stack, the application is intended as a lightweight personal expense-management project and Software Developer Intern assessment submission for Frigga Cloud Labs.
 
-> **Live Demo:** Coming Soon.
+> **Live Demo:** https://expense-flow-seven-snowy.vercel.app
 
 ---
 
