@@ -84,7 +84,7 @@ flowchart TD
 
 ## 🔄 Sample Application Workflow
 
-1. **The user opens SpendLite.** The React application loads in the browser.
+1. **The user opens Expense Pilot.** The React application loads in the browser.
 2. **The dashboard requests expenses.** The frontend calls the Axios API module to fetch records.
 3. **Express receives the request.** The request is routed to the expense controller.
 4. **Mongoose retrieves records.** The controller queries the `Expense` collection in MongoDB.
@@ -109,11 +109,6 @@ The tree includes application files, environment templates, and the screenshot f
 │   ├── 03-transactions.png
 │   ├── 04-category-chart.png
 │   ├── 05-filter.png
-│   ├── 01-dashboard.png.png   # original supplied image; retained
-│   ├── 02-add-expense.png.png # original supplied image; retained
-│   ├── 03-transactions.png.png
-│   ├── 04-category-chart.png.png
-│   └── 05-filter.png.png
 ├── client/
 │   ├── .env.example
 │   ├── .gitignore
